@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0d0d0d" />
+  <title>Dragon Tiger Tracker</title>
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    :root {
+      --bg: #0b0b0c;
+      --card: #161618;
+      --border: #2a2a2e;
+      --gold: #e5b84b;
+      --red: #e03e3e;
+      --green: #38c172;
+      --text: #f3f3f5;
+      --muted: #8e8e93;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; padding-bottom: 76px; }
+    #splash { position: fixed; inset: 0; background: #ffffff; display: flex; align-items: center; justify-content: center; z-index: 999; transition: opacity 0.4s ease; }
+    #splash.hide { opacity: 0; pointer-events: none; }
+    .logo-box { width: 110px; height: 110px; background: #111113; border-radius: 22px; display: flex; align-items: center; justify-content: center; box-shadow: 0 12px 30px rgba(0,0,0,0.2); }
+    header { padding: 18px 18px 10px; display: flex; justify-content: space-between; align-items: flex-start; }
+    .welcome { font-size: 11px; color: var(--gold); letter-spacing: 1px; font-weight: 700; }
+    .user-name { font-size: 20px; font-weight: 800; margin-top: 2px; }
+    .app-title { font-size: 17px; font-weight: 800; color: var(--red); margin-top: 4px; letter-spacing: 0.5px; }
+    .subtitle { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .pro-badge { border: 1px solid var(--gold); color: var(--gold); font-size: 10px; font-weight: 700; padding: 5px 10px; border-radius: 20px; background: rgba(229, 184, 75, 0.08); }
+    main { padding: 10px 18px; flex: 1; }
+    .tab-view { display: none; }
+    .tab-view.active { display: block; }
+    .status-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    .status-label { font-size: 13px; color: var(--muted); font-weight: 600; }
+    .next-bet { font-size: 18px; font-weight: 800; color: var(--gold); margin-top: 6px; }
+    .pnl-val { font-size: 18px; font-weight: 800; margin-top: 6px; text-align: right; }
+    .pos { color: var(--green); }
+    .neg { color: var(--red); }
+    .neu { color: var(--gold); }
+    .section-title { font-size: 16px; font-weight: 700; margin-bottom: 12px; }
+    .field-label { font-size: 11px; color: var(--muted); font-weight: 700; letter-spacing: 0.8px; margin-bottom: 8px; text-transform: uppercase; }
+    .btn-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+    .btn-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+    .opt-btn { background: var(--card); border: 1.5px solid var(--border); color: var(--text); padding: 13px 10px; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: 0.15s; }
+    .opt-btn.active-red { border-color: var(--red); background: rgba(224, 62, 62, 0.12); }
+    .opt-btn.active-gold { border-color: var(--gold); background: rgba(229, 184, 75, 0.12); color: var(--gold); }
+    .dot { width: 9px; height: 9px; border-radius: 50%; }
+    .dot-red { background: var(--red); }
+    .dot-black { background: #555; }
+    .suggestion-box { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; margin-bottom: 18px; }
+    .sug-text { font-size: 22px; font-weight: 900; margin-top: 6px; letter-spacing: 1px; }
+    .sug-dragon { color: var(--red); }
+    .sug-tiger { color: var(--gold); }
+    .save-btn { width: 100%; background: var(--red); color: #fff; border: none; padding: 15px; border-radius: 12px; font-size: 15px; font-weight: 800; letter-spacing: 0.8px; cursor: pointer; box-shadow: 0 4px 16px rgba(224, 62, 62, 0.35); }
+    .save-btn:active { transform: scale(0.98); }
+    .hist-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .clear-btn { background: none; border: none; color: var(--red); font-size: 13px; font-weight: 700; cursor: pointer; }
+    .hist-item { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+    .hist-main { font-size: 14px; font-weight: 700; }
+    .hist-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .hist-pnl { font-size: 15px; font-weight: 800; }
+    .stat-row { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 15px 16px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; font-size: 14px; }
+    .stat-val { font-weight: 800; color: var(--gold); }
+    nav { position: fixed; bottom: 0; left: 0; right: 0; background: #141416; border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(3, 1fr); padding: 8px 0 12px; }
+    .nav-btn { background: none; border: none; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; cursor: pointer; }
+    .nav-btn.active { color: var(--gold); }
+    .nav-pill { padding: 4px 16px; border-radius: 20px; }
+    .nav-btn.active .nav-pill { background: rgba(224, 62, 62, 0.2); }
+  </style>
+</head>
+<body>
+  <div id="splash">
+    <div class="logo-box">
+      <svg width="74" height="74" viewBox="0 0 100 100">
+        <circle cx="50" cy="50" r="44" fill="none" stroke="#e5b84b" stroke-width="3.5"/>
+        <path d="M50 18 L76 28 V52 C76 68 50 82 50 82 C50 82 24 68 24 52 V28 Z" fill="#d93829"/>
+        <text x="50" y="61" text-anchor="middle" fill="#e5b84b" font-size="34" font-weight="900" font-family="sans-serif">M</text>
+      </svg>
+    </div>
+  </div>
+
+  <header>
+    <div>
+      <div class="welcome">WELCOME BACK,</div>
+      <div class="user-name">MOHAN</div>
+      <div class="app-title">DRAGON TIGER</div>
+      <div class="subtitle">Colour Card Tracker</div>
+    </div>
+    <div class="pro-badge">PRO EDITION</div>
+  </header>
+
+  <main>
+    <section id="tab-tracker" class="tab-view active">
+      <div class="status-card">
+        <div>
+          <div class="status-label" id="level-display">Level: 1 of 8</div>
+          <div class="next-bet" id="bet-display">Next Bet: ₹10</div>
+        </div>
+        <div>
+          <div class="status-label" style="text-align:right;">Total P&amp;L</div>
+          <div class="pnl-val pos" id="pnl-display">+0.00</div>
+        </div>
+      </div>
+
+      <div class="section-title">Select colours</div>
+      <div class="field-label">FIRST COLOUR</div>
+      <div class="btn-grid-2">
+        <button class="opt-btn active-red" id="c1-red" onclick="setColour(1, 'RED')"><span class="dot dot-red"></span> RED</button>
+        <button class="opt-btn" id="c1-black" onclick="setColour(1, 'BLACK')"><span class="dot dot-black"></span> BLACK</button>
+      </div>
+
+      <div class="field-label">SECOND COLOUR</div>
+      <div class="btn-grid-2">
+        <button class="opt-btn active-red" id="c2-red" onclick="setColour(2, 'RED')"><span class="dot dot-red"></span> RED</button>
+        <button class="opt-btn" id="c2-black" onclick="setColour(2, 'BLACK')"><span class="dot dot-black"></span> BLACK</button>
+      </div>
+
+      <div class="suggestion-box">
+        <div class="field-label" style="margin-bottom:0;">RULE-BASED SUGGESTION</div>
+        <div class="sug-text sug-dragon" id="suggestion-display">DRAGON</div>
+      </div>
+
+      <div class="field-label">ACTUAL RESULT</div>
+      <div class="btn-grid-3">
+        <button class="opt-btn active-red" id="res-dragon" onclick="setResult('Dragon')">Dragon</button>
+        <button class="opt-btn" id="res-tiger" onclick="setResult('Tiger')">Tiger</button>
+        <button class="opt-btn" id="res-tie" onclick="setResult('Tie')">Tie</button>
+      </div>
+
+      <button class="save-btn" onclick="saveEntry()">SAVE ENTRY</button>
+    </section>
+
+    <section id="tab-history" class="tab-view">
+      <div class="hist-header">
+        <div class="section-title" style="margin:0;">Game history</div>
+        <button class="clear-btn" onclick="clearAll()">Clear all</button>
+      </div>
+      <div id="history-list"></div>
+    </section>
+
+    <section id="tab-stats" class="tab-view">
+      <div class="section-title">Recorded statistics</div>
+      <div class="stat-row"><span>Player</span><span class="stat-val">Mohan</span></div>
+      <div class="stat-row"><span>Total entries</span><span class="stat-val" id="stat-total">0</span></div>
+      <div class="stat-row"><span>Total P&amp;L</span><span class="stat-val" id="stat-pnl">+0.00</span></div>
+      <div class="stat-row"><span>Actual Dragon results</span><span class="stat-val" id="stat-dragon">0</span></div>
+      <div class="stat-row"><span>Actual Tiger results</span><span class="stat-val" id="stat-tiger">0</span></div>
+      <div class="stat-row"><span>Tie results (100% Returned)</span><span class="stat-val" id="stat-tie">0</span></div>
+    </section>
+  </main>
+
+  <nav>
+    <button class="nav-btn active" id="nav-tracker" onclick="switchTab('tracker')"><div class="nav-pill">🎯</div><span>Tracker</span></button>
+    <button class="nav-btn" id="nav-history" onclick="switchTab('history')"><div class="nav-pill">📜</div><span>History</span></button>
+    <button class="nav-btn" id="nav-stats" onclick="switchTab('stats')"><div class="nav-pill">📊</div><span>Stats</span></button>
+  </nav>
+
+  <script>
+    const LEVELS = [10, 20, 50, 100, 200, 400, 800, 1650];
+    let state = JSON.parse(localStorage.getItem('dt_tracker_v2')) || { levelIdx: 0, totalPnl: 0, history: [] };
+    let c1 = 'RED', c2 = 'RED', actualRes = 'Dragon';
+
+    setTimeout(() => document.getElementById('splash').classList.add('hide'), 900);
+
+    function getSuggestion(a, b) {
+      return (a === 'BLACK' && b === 'BLACK') ? 'Tiger' : 'Dragon';
+    }
+
+    function setColour(num, val) {
+      if (num === 1) {
+        c1 = val;
+        document.getElementById('c1-red').className = 'opt-btn' + (val === 'RED' ? ' active-red' : '');
+        document.getElementById('c1-black').className = 'opt-btn' + (val === 'BLACK' ? ' active-red' : '');
+      } else {
+        c2 = val;
+        document.getElementById('c2-red').className = 'opt-btn' + (val === 'RED' ? ' active-red' : '');
+        document.getElementById('c2-black').className = 'opt-btn' + (val === 'BLACK' ? ' active-red' : '');
+      }
+      const sug = getSuggestion(c1, c2);
+      const sugEl = document.getElementById('suggestion-display');
+      sugEl.textContent = sug.toUpperCase();
+      sugEl.className = 'sug-text ' + (sug === 'Dragon' ? 'sug-dragon' : 'sug-tiger');
+    }
+
+    function setResult(val) {
+      actualRes = val;
+      document.getElementById('res-dragon').className = 'opt-btn' + (val === 'Dragon' ? ' active-red' : '');
+      document.getElementById('res-tiger').className = 'opt-btn' + (val === 'Tiger' ? ' active-red' : '');
+      document.getElementById('res-tie').className = 'opt-btn' + (val === 'Tie' ? ' active-gold' : '');
+    }
+
+    function saveEntry() {
+      const bet = LEVELS[state.levelIdx];
+      const lvlNum = state.levelIdx + 1;
+      const sug = getSuggestion(c1, c2);
+      let delta = 0;
+
+      if (actualRes === 'Tie') {
+        delta = 0;
+      } else if (actualRes === sug) {
+        delta = +(bet * 0.95).toFixed(2);
+        state.levelIdx = 0;
+      } else {
+        delta = -bet;
+        state.levelIdx = (state.levelIdx + 1 < LEVELS.length) ? state.levelIdx + 1 : 0;
+      }
+
+      state.totalPnl = +(state.totalPnl + delta).toFixed(2);
+      state.history.unshift({
+        lvl: lvlNum, bet: bet, sug: sug,
+        cards: `${c1 === 'RED' ? 'Red' : 'Black'}+${c2 === 'RED' ? 'Red' : 'Black'}`,
+        actual: actualRes, delta: delta
+      });
+
+      localStorage.setItem('dt_tracker_v2', JSON.stringify(state));
+      render();
+    }
+
+    function clearAll() {
+      if (!confirm('Clear all history and reset to Level 1?')) return;
+      state = { levelIdx: 0, totalPnl: 0, history: [] };
+      localStorage.setItem('dt_tracker_v2', JSON.stringify(state));
+      render();
+    }
+
+    function formatPnl(val) {
+      if (val > 0) return '+' + val.toFixed(2);
+      if (val < 0) return val.toFixed(2);
+      return '0.00';
+    }
+
+    function render() {
+      document.getElementById('level-display').textContent = `Level: ${state.levelIdx + 1} of 8`;
+      document.getElementById('bet-display').textContent = `Next Bet: ₹${LEVELS[state.levelIdx]}`;
+      const pnlEl = document.getElementById('pnl-display');
+      pnlEl.textContent = formatPnl(state.totalPnl);
+      pnlEl.className = 'pnl-val ' + (state.totalPnl >= 0 ? 'pos' : 'neg');
+
+      const listEl = document.getElementById('history-list');
+      if (state.history.length === 0) {
+        listEl.innerHTML = '<div style="color:var(--muted);text-align:center;padding:30px 0;">No entries recorded yet.</div>';
+      } else {
+        listEl.innerHTML = state.history.map(item => {
+          const cls = item.delta > 0 ? 'pos' : (item.delta < 0 ? 'neg' : 'neu');
+          const tag = item.actual === 'Tie' ? ' (Returned)' : '';
+          return `
+            <div class="hist-item">
+              <div>
+                <div class="hist-main">Lvl ${item.lvl} | ₹${item.bet} on ${item.sug}</div>
+                <div class="hist-sub">Cards: ${item.cards} → ${item.actual}${tag}</div>
+              </div>
+              <div class="hist-pnl ${cls}">${formatPnl(item.delta)}</div>
+            </div>`;
+        }).join('');
+      }
+
+      document.getElementById('stat-total').textContent = state.history.length;
+      const statPnl = document.getElementById('stat-pnl');
+      statPnl.textContent = formatPnl(state.totalPnl);
+      statPnl.className = 'stat-val ' + (state.totalPnl >= 0 ? 'pos' : 'neg');
+      document.getElementById('stat-dragon').textContent = state.history.filter(x => x.actual === 'Dragon').length;
+      document.getElementById('stat-tiger').textContent = state.history.filter(x => x.actual === 'Tiger').length;
+      document.getElementById('stat-tie').textContent = state.history.filter(x => x.actual === 'Tie').length;
+    }
+
+    function switchTab(tab) {
+      ['tracker', 'history', 'stats'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('active', t === tab);
+        document.getElementById('nav-' + t).classList.toggle('active', t === tab);
+      });
+    }
+    render();
+  </script>
+</body>
+</html>
